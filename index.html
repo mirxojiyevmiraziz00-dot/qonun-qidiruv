@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaseMind | Qonun Moddalari Qidiruv</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #0a0e1a;
+            color: #e2e8f0;
+            padding: 50px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 720px;
+            width: 100%;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 212, 170, 0.1);
+            color: #00d4aa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #00d4aa, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #1e2d45;
+            background: #111827;
+            color: #e2e8f0;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00d4aa;
+        }
+
+        .results-count {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 16px;
+            font-family: monospace;
+        }
+
+        .article-card {
+            background: #111827;
+            border: 1px solid #1e2d45;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .article-card:hover {
+            border-color: #00d4aa;
+        }
+
+        .article-number {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+
+        .article-title {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+
+        .article-desc {
+            font-size: 14px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .article-penalty {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #1e2d45;
+            font-size: 13px;
+            color: #fbbf24;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .no-results-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="badge">⚖️ CaseMind Prototype</div>
+        <h1>Qonun Moddalari Qidiruv</h1>
+        <p class="subtitle">O'zbekiston Jinoyat Kodeksi — modda yoki kalit so'z bo'yicha qidiring</p>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Masalan: o'g'irlik, 97-modda, jinoyat...">
+        </div>
+
+        <div class="results-count" id="resultsCount"></div>
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        // Ma'lumotlar bazasi — Jinoyat Kodeksi moddalari (namuna)
+        const articles = [
+            {
+                number: "97-modda",
+                title: "Qasddan odam o'ldirish",
+                description: "Boshqa shaxsni qasddan, ya'ni uning o'limini istab yoki bunga yo'l qo'yib, hayotdan mahrum etish.",
+                penalty: "Jazo: 10 yildan 20 yilgacha ozodlikdan mahrum qilish"
+            },
+            {
+                number: "164-modda",
+                title: "O'g'irlik",
+                description: "Boshqa shaxsning mol-mulkini yashirincha, egasining roziligisiz olib qo'yish (talon-taroj).",
+                penalty: "Jazo: jarima yoki 3 yilgacha ozodlikdan mahrum qilish"
+            },
+            {
+                number: "165-modda",
+                title: "Talonchilik",
+                description: "Boshqa birovning mol-mulkini ochiqdan-ochiq, kuch ishlatish bilan yoki kuch ishlatish bilan qo'rqitib olib qo'yish.",
+                penalty: "Jazo: 3 yildan 7 yilgacha ozodlikdan mahrum qilish"
+            },
+            {
+                number: "168-modda",
+                title: "Firibgarlik",
+                description: "Ishonchni suiiste'mol qilish yoki aldash yo'li bilan boshqa shaxsning mol-mulkini yoki mol-mulkka bo'lgan huquqini egallab olish.",
+                penalty: "Jazo: jarima yoki 5 yilgacha ozodlikdan mahrum qilish"
+            },
+            {
+                number: "205-modda",
+                title: "Mansab vakolatlarini suiiste'mol qilish",
+                description: "Mansabdor shaxsning xizmat manfaatlariga zid ravishda, o'z vakolatlaridan shaxsiy manfaat yo'lida foydalanishi.",
+                penalty: "Jazo: 5 yilgacha ozodlikdan mahrum qilish va mansabdan chetlatish"
+            },
+            {
+                number: "278-modda",
+                title: "Korrupsiyaviy huquqbuzarlik (Pora olish)",
+                description: "Mansabdor shaxs tomonidan o'z xizmat vakolatlarini ishga solish evaziga pul, mulk yoki boshqa naf olish.",
+                penalty: "Jazo: 5 yildan 10 yilgacha ozodlikdan mahrum qilish"
+            },
+            {
+                number: "189-modda",
+                title: "Soliq to'lashdan bo'yin tovlash",
+                description: "Korxona yoki tashkilot tomonidan soliqlarni yoki boshqa majburiy to'lovlarni atayin to'lamaslik.",
+                penalty: "Jazo: jarima yoki 3 yilgacha ozodlikdan mahrum qilish"
+            },
+            {
+                number: "139-modda",
+                title: "Tuhmat",
+                description: "Boshqa shaxsni sharaflantiruvchi va qadr-qimmatini kamsituvchi, voqelikka to'g'ri kelmaydigan ma'lumotlarni atayin tarqatish.",
+                penalty: "Jazo: jarima yoki ijtimoiy foydali ishlar"
+            }
+        ];
+
+        const searchInput = document.getElementById("searchInput");
+        const resultsContainer = document.getElementById("resultsContainer");
+        const resultsCount = document.getElementById("resultsCount");
+
+        // Sahifa ochilganda hammasini ko'rsatish
+        renderArticles(articles);
+
+        // Qidiruv — har bir harf yozilganda ishlaydi
+        searchInput.addEventListener("input", function() {
+            const query = this.value.toLowerCase().trim();
+
+            const filtered = articles.filter(article => {
+                return article.number.toLowerCase().includes(query) ||
+                       article.title.toLowerCase().includes(query) ||
+                       article.description.toLowerCase().includes(query);
+            });
+
+            renderArticles(filtered);
+        });
+
+        function renderArticles(list) {
+            resultsCount.textContent = `${list.length} ta natija topildi`;
+
+            if (list.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <div>Hech narsa topilmadi. Boshqa so'z bilan urinib ko'ring.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = list.map(article => `
+                <div class="article-card">
+                    <div class="article-number">${article.number}</div>
+                    <div class="article-title">${article.title}</div>
+                    <div class="article-desc">${article.description}</div>
+                    <div class="article-penalty">⚠️ ${article.penalty}</div>
+                </div>
+            `).join("");
+        }
+    </script>
+
+</body>
+</html>
